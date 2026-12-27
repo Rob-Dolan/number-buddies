@@ -45,6 +45,9 @@
   #buttons #save { background: #1e88e5; box-shadow: 0 4px 0 #0d47a1; }
   #buttons #restart { background: #43a047; box-shadow: 0 4px 0 #1b5e20; }
   #buttons #restart.sure { background: #e53935; box-shadow: 0 4px 0 #8e0000; }
+  #buttons #keys-btn { background: #00897b; box-shadow: 0 4px 0 #004d40; }
+  #buttons #keys-btn.off { background: #80cbc4; box-shadow: 0 4px 0 #4f9a94; text-decoration: line-through; }
+  body.help-hidden #help { display: none !important; }
   #buttons #sound { background: #7e57c2; box-shadow: 0 4px 0 #4527a0; padding: 6px 12px; }
   #trick-pop { top: 22%; font-size: clamp(40px, 8vw, 84px); font-weight: 800; opacity: 0; color: #ffeb3b;
     -webkit-text-stroke: 3px #5d2a8c; paint-order: stroke fill; text-shadow: 0 5px 0 rgba(0,0,0,.3); }
@@ -173,8 +176,9 @@
   <div><kbd>N</kbd> Ninja dash (earn it!)</div>
   <div><kbd>V</kbd> Smoke bomb (earn it!)</div>
   <div><kbd>🖱</kbd> Drag to look</div>
+  <div><kbd>K</kbd> Hide this list</div>
 </div></div>
-<div id="buttons"><button id="sound" title="Sound on/off (M)">🔊</button><button id="change">Change Buddy</button><button id="level-btn" title="Switch between Level 1 and Level 2">🎄 Level 2</button><button id="save">💾 Save</button><button id="restart">Start Over</button><button id="menu-btn">Menu</button></div>
+<div id="buttons"><button id="sound" title="Sound on/off (M)">🔊</button><button id="keys-btn" title="Hide the list of keys (K)">⌨️ Keys</button><button id="change">Change Buddy</button><button id="level-btn" title="Switch between Level 1 and Level 2">🎄 Level 2</button><button id="save">💾 Save</button><button id="restart">Start Over</button><button id="menu-btn">Menu</button></div>
 <div id="trick-pop" class="overlay"></div>
 <div id="toast" class="overlay"></div>
 <div id="music-hint">🎵 Click anywhere for music</div>
@@ -19212,6 +19216,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (mode === 'game') poke();                     // any key wakes a napping buddy
   if (e.code === 'KeyM' && !e.repeat) { setSound(!soundOn); return; }
+  if (e.code === 'KeyK' && !e.repeat && mode === 'game') { setHelpShown(document.body.classList.contains('help-hidden')); return; }
   if (mode === 'reveal' && (e.code === 'Enter' || e.code === 'Space')) { beginHunt(); return; }
   if (mode === 'celebrate' && e.code === 'Enter') { startCoinHunt(); return; }
   if ((mode === 'celebrate' || mode === 'select') && e.code === 'Escape') { showMenu(); return; }
@@ -19276,6 +19281,10 @@ const onClick = (id, fn) => $(id).addEventListener('click', e => { e.stopPropaga
 onClick('change', showSelect);
 onClick('save', saveGame);
 onClick('level-btn', toggleLevel);
+// the list of keys down the left side: hide it or show it again (the ⌨️ button, or K) - and remember which
+function setHelpShown(on) { document.body.classList.toggle('help-hidden', !on); $('keys-btn').classList.toggle('off', !on); $('keys-btn').title = (on ? 'Hide' : 'Show') + ' the list of keys (K)'; try { localStorage.setItem('nb-help-shown', on ? '1' : '0'); } catch (e) {} }
+onClick('keys-btn', () => setHelpShown(document.body.classList.contains('help-hidden')));
+setHelpShown((() => { try { return localStorage.getItem('nb-help-shown') !== '0'; } catch (e) { return true; } })());
 onClick('load-btn', loadGame);
 // Start Over: a brand-new world from the beginning (tap twice, so it can't happen by accident)
 let restartT = 0;
